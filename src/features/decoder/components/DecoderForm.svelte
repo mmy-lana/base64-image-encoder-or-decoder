@@ -6,33 +6,37 @@
 
   let rawInput = $state('');
   let result = $state<DecodeResult | null>(null);
-  let error = $state<string | null>(null);
+  let validationError = $state<string | null>(null);
+  let imageRenderError = $state<boolean>(false);
 
   // Instantly process when user inputs data
   $effect(() => {
-    if (rawInput.trim() === '') {
+    const trimmed = rawInput.trim();
+    if (trimmed === '') {
       result = null;
-      error = null;
+      validationError = null;
+      imageRenderError = false;
       return;
     }
     
     try {
-      result = base64ToImageInfo(rawInput);
-      error = null;
+      result = base64ToImageInfo(trimmed);
+      validationError = null;
+      imageRenderError = false; // Reset render status on new input
     } catch (err) {
-      error = "Invalid string sequence. Ensure formatting complies with standard Base64 encoding specifications.";
+      validationError = "Invalid string sequence. Ensure formatting complies with standard Base64 encoding specifications.";
       result = null;
     }
   });
 
-  // Setup sample mock data for immediate layout presentation
+  // Setup sample mock data: Indigo Rounded Card (Base64 SVG)
   $effect(() => {
-    rawInput = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFUlEQVR42mP8z8BQz0AEYRxVOKpoAAB56A/3y824HAAAAABJRU5ErkJggg==";
+    rawInput = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzYzNjZmMSIgcng9IjE2Ii8+PC9zdmc+";
   });
 
   function downloadImage() {
     if (!result) return;
-    const extension = result.type.split('/')[1] || 'png';
+    const extension = result.type.split('/')[1]?.split('+')[0] || 'png';
     const a = document.createElement('a');
     a.href = result.imageUri;
     a.download = `decoded_output.${extension}`;
@@ -42,7 +46,8 @@
   function clearInput() {
     rawInput = '';
     result = null;
-    error = null;
+    validationError = null;
+    imageRenderError = false;
   }
 </script>
 
@@ -67,8 +72,8 @@
       ></textarea>
     </div>
 
-    {#if error}
-      <div class="p-3 bg-rose-500/10 border border-rose-500/20 text-rose-400 rounded-lg text-xs">{error}</div>
+    {#if validationError}
+      <div class="p-3 bg-rose-500/10 border border-rose-500/20 text-rose-400 rounded-lg text-xs">{validationError}</div>
     {/if}
   </Card>
 
@@ -78,14 +83,28 @@
       <h3 class="text-neutral-400 font-semibold text-xs tracking-wider uppercase">Reconstructed Output Preview</h3>
       
       <div class="rounded-xl overflow-hidden bg-neutral-950 aspect-square flex items-center justify-center p-6 border border-neutral-800 relative group">
-        {#if result}
+        {#if result && !imageRenderError}
           <img
             src={result.imageUri}
             alt="Decoded layout source"
             class="max-h-full max-w-full object-contain shadow-2xl transition-transform duration-300 group-hover:scale-[1.03]"
-            onerror={() => error = "Malformed URI or corrupt stream data rendering."}
+            onerror={() => imageRenderError = true}
           />
+        {:else if imageRenderError}
+          <!-- Render Error Placeholder -->
+          <div class="text-center space-y-3 px-4">
+            <div class="w-12 h-12 rounded-full bg-rose-500/10 flex items-center justify-center mx-auto text-rose-500">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-neutral-300">Corrupt Stream Detected</p>
+              <p class="text-xs text-neutral-500 mt-1">The text is decoded but the browser failed to render it as a visual image.</p>
+            </div>
+          </div>
         {:else}
+          <!-- Default Awaiting State -->
           <div class="text-center space-y-2">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-neutral-800 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -104,7 +123,7 @@
           <div class="flex justify-between text-xs"><span class="text-neutral-500">Estimated Raw Weight:</span> <span class="font-medium text-indigo-400">{formatBytes(result.sizeEstimate)}</span></div>
         </div>
 
-        <Button variant="primary" class="w-full" onclick={downloadImage}>
+        <Button variant="primary" class="w-full" disabled={imageRenderError} onclick={downloadImage}>
           Download Reconstructed Image
         </Button>
       </div>

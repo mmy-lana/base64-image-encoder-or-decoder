@@ -12,16 +12,16 @@
   // Setup sample mock data for immediate initialization
   $effect(() => {
     // 1x1 Transparent PNG Mock
-    const mockBase64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+    const mockBase64 = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzYzNjZmMSIgcng9IjE2Ii8+PC9zdmc+";
     result = {
       base64WithPrefix: mockBase64,
-      base64Raw: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
+      base64Raw: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzYzNjZmMSIgcng9IjE2Ii8+PC9zdmc+",
       metadata: {
-        name: "pixel_placeholder.png",
-        size: 68,
-        type: "image/png",
-        width: 1,
-        height: 1
+        name: "vector_placeholder.svg",
+        size: 119,
+        type: "image/svg+xml",
+        width: 100,
+        height: 100
       }
     };
   });
