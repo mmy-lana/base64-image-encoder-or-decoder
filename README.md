@@ -1,47 +1,75 @@
-# Svelte + TS + Vite
+# 🖼️ Secure Base64 Image Encoder/Decoder
 
-This template should help get you started developing with Svelte and TypeScript in Vite.
+A high-performance, fully secure, client-side application to seamlessly transform image files into transportable Base64 strings and reconstruct standard image formats back from raw textual signatures.
 
-## Recommended IDE Setup
+**Live Demo:** [https://base64-image-encoder-or-decoder.vercel.app/](https://base64-image-encoder-or-decoder.vercel.app/)
 
-[VS Code](https://code.visualstudio.com/) + [Svelte](https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode).
+---
 
-## Need an official Svelte framework?
+## ⚡ Key Features
 
-Check out [SvelteKit](https://github.com/sveltejs/kit#readme), which is also powered by Vite. Deploy anywhere with its serverless-first approach and adapt to various platforms, with out of the box support for TypeScript, SCSS, and Less, and easily-added support for mdsvex, GraphQL, PostCSS, Tailwind CSS, and more.
+*   **Drag-and-Drop Emphasis:** Highly-visible, interactive, drag-and-drop dropzones utilizing real-time tactile feedback.
+*   **100% Secure & Client-Side:** No server uploads, APIs, or databases. All image processing, encoding, and parsing occur entirely in your local browser sandbox.
+*   **Dual-Flow Engine:**
+    *   **Encoder:** Converts images (PNG, JPG, WEBP, GIF, SVG) to both Standard Data-URIs and raw Base64 segments. Includes file metadata inspection (dimensions, size weight, MIME type).
+    *   **Decoder:** Parses raw Base64 code arrays back into viewable imagery with internal whitespace/formatting auto-sanitization, download exports, and visual rendering fallback screens.
+*   **Optimized Performance:** Built using modern **Svelte 5 (Runes)** and stylized with highly-responsive **Tailwind CSS**.
 
-## Technical considerations
+---
 
-**Why use this over SvelteKit?**
+## 🛠️ Built With
 
-- It brings its own routing solution which might not be preferable for some users.
-- It is first and foremost a framework that just happens to use Vite under the hood, not a Vite app.
+*   **Svelte 5** — Reactive UI paradigm using modern `$state` and `$effect` compiler runes.
+*   **Tailwind CSS** — Declarative utility styling framework.
+*   **Vite** — Extreme speed build and development tooling.
+*   **TypeScript** — Strict static typing contracts.
 
-This template contains as little as possible to get started with Vite + TypeScript + Svelte, while taking into account the developer experience with regards to HMR and intellisense. It demonstrates capabilities on par with the other `create-vite` templates and is a good starting point for beginners dipping their toes into a Vite + Svelte project.
+---
 
-Should you later need the extended capabilities and extensibility provided by SvelteKit, the template has been structured similarly to SvelteKit so that it is easy to migrate.
+## 📂 Architecture
 
-**Why `global.d.ts` instead of `compilerOptions.types` inside `jsconfig.json` or `tsconfig.json`?**
+Designed around a lightweight, modular **Domain-Driven Design (DDD)** directory structure:
 
-Setting `compilerOptions.types` shuts out all other types not explicitly listed in the configuration. Using triple-slash references keeps the default TypeScript setting of accepting type information from the entire workspace, while also adding `svelte` and `vite/client` type information.
+```text
+src/
+├── components/             # Reusable UI primitives (Button, Card)
+├── features/               # Feature domains containing localized components and business logic
+│   ├── encoder/            # Image to Base64 (Dropzone, Metadata, base64 text outputs)
+│   └── decoder/            # Base64 to Image (Inputs, MIME calculation, image previews)
+└── lib/                    # Global utilities (formatting, calculations, parsing helpers)
+```
 
-**Why include `.vscode/extensions.json`?**
+---
 
-Other templates indirectly recommend extensions via the README, but this file allows VS Code to prompt the user to install the recommended extension upon opening the project.
+## 🚀 Getting Started
 
-**Why enable `allowJs` in the TS template?**
+### Prerequisites
 
-While `allowJs: false` would indeed prevent the use of `.js` files in the project, it does not prevent the use of JavaScript syntax in `.svelte` files. In addition, it would force `checkJs: false`, bringing the worst of both worlds: not being able to guarantee the entire codebase is TypeScript, and also having worse typechecking for the existing JavaScript. In addition, there are valid use cases in which a mixed codebase may be relevant.
+*   Node.js (v20.x or higher recommended)
+*   npm (or pnpm/yarn)
 
-**Why is HMR not preserving my local component state?**
+### Installation
 
-HMR state preservation comes with a number of gotchas! It has been disabled by default in both `svelte-hmr` and `@sveltejs/vite-plugin-svelte` due to its often surprising behavior. You can read the details [here](https://github.com/rixo/svelte-hmr#svelte-hmr).
+Clone the repository and install dependencies:
 
-If you have state that's important to retain within a component, consider creating an external store which would not be replaced by HMR.
+```bash
+git clone https://github.com/your-username/base64-image-tool.git
+cd base64-image-tool
+npm install
+```
 
-```ts
-// store.ts
-// An extremely simple external store
-import { writable } from 'svelte/store'
-export default writable(0)
+### Development
+
+Run the local development server:
+
+```bash
+npm run dev
+```
+
+### Production Build
+
+Compile the production-ready build to the `dist/` directory:
+
+```bash
+npm run build
 ```
