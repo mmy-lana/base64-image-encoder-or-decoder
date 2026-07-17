@@ -1,89 +1,54 @@
-<script>
-  import svelteLogo from './assets/svelte.svg'
-  import viteLogo from './assets/vite.svg'
-  import heroImg from './assets/hero.png'
-  import Counter from './lib/Counter.svelte'
+<script lang="ts">
+  import Header from './components/layout/Header.svelte';
+  import Footer from './components/layout/Footer.svelte';
+  import EncoderForm from './features/encoder/components/EncoderForm.svelte';
+  import DecoderForm from './features/decoder/components/DecoderForm.svelte';
+
+  // Toggle tab state standard reactive variable
+  let activeTab = $state<'encode' | 'decode'>('encode');
 </script>
 
-<section id="center">
-  <div class="hero">
-    <img src={heroImg} class="base" width="170" height="179" alt="" />
-    <img src={svelteLogo} class="framework" alt="Svelte logo" />
-    <img src={viteLogo} class="vite" alt="Vite logo" />
-  </div>
-  <div>
-    <h1>Get started</h1>
-    <p>Edit <code>src/App.svelte</code> and save to test <code>HMR</code></p>
-  </div>
-  <Counter />
-</section>
+<Header />
 
-<div class="ticks"></div>
-
-<section id="next-steps">
-  <div id="docs">
-    <svg class="icon" role="presentation" aria-hidden="true">
-      <use href="/icons.svg#documentation-icon"></use>
-    </svg>
-    <h2>Documentation</h2>
-    <p>Your questions, answered</p>
-    <ul>
-      <li>
-        <a href="https://vite.dev/" target="_blank" rel="noreferrer">
-          <img class="logo" src={viteLogo} alt="" />
-          Explore Vite
-        </a>
-      </li>
-      <li>
-        <a href="https://svelte.dev/" target="_blank" rel="noreferrer">
-          <img class="button-icon" src={svelteLogo} alt="" />
-          Learn more
-        </a>
-      </li>
-    </ul>
+<main class="max-w-6xl mx-auto px-4 py-8 md:py-12 flex-1">
+  <!-- Interactive Headline -->
+  <div class="text-center max-w-2xl mx-auto mb-10 space-y-3">
+    <h2 class="text-2xl md:text-4xl font-extrabold tracking-tight text-white bg-clip-text">
+      Secure Client-Side Image Converter
+    </h2>
+    <p class="text-sm text-neutral-400">
+      Transform images into highly transportable Base64 strings, or reconstruct standard image formats from textual signatures instantly. No uploads required.
+    </p>
   </div>
-  <div id="social">
-    <svg class="icon" role="presentation" aria-hidden="true">
-      <use href="/icons.svg#social-icon"></use>
-    </svg>
-    <h2>Connect with us</h2>
-    <p>Join the Vite community</p>
-    <ul>
-      <li>
-        <a href="https://github.com/vitejs/vite" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#github-icon"></use>
-          </svg>
-          GitHub
-        </a>
-      </li>
-      <li>
-        <a href="https://chat.vite.dev/" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#discord-icon"></use>
-          </svg>
-          Discord
-        </a>
-      </li>
-      <li>
-        <a href="https://x.com/vite_js" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#x-icon"></use>
-          </svg>
-          X.com
-        </a>
-      </li>
-      <li>
-        <a href="https://bsky.app/profile/vite.dev" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#bluesky-icon"></use>
-          </svg>
-          Bluesky
-        </a>
-      </li>
-    </ul>
-  </div>
-</section>
 
-<div class="ticks"></div>
-<section id="spacer"></section>
+  <!-- Tab Switcher Navigation -->
+  <div class="flex justify-center mb-8">
+    <div class="bg-neutral-900 p-1 rounded-xl border border-neutral-800/80 inline-flex gap-1">
+      <button
+        onclick={() => activeTab = 'encode'}
+        class="px-5 py-2 text-xs md:text-sm font-semibold rounded-lg transition-all duration-200 
+          {activeTab === 'encode' ? 'bg-indigo-600 text-white shadow-md' : 'text-neutral-400 hover:text-neutral-200'}"
+      >
+        Image to Base64 (Encoder)
+      </button>
+      <button
+        onclick={() => activeTab = 'decode'}
+        class="px-5 py-2 text-xs md:text-sm font-semibold rounded-lg transition-all duration-200 
+          {activeTab === 'decode' ? 'bg-indigo-600 text-white shadow-md' : 'text-neutral-400 hover:text-neutral-200'}"
+      >
+        Base64 to Image (Decoder)
+      </button>
+    </div>
+  </div>
+
+  <!-- Dynamic Content View Rendering -->
+  <section class="min-h-[400px]">
+    {#if activeTab === 'encode'}
+      <EncoderForm />
+    {:else}
+      <DecoderForm />
+    {/if}
+  </section>
+</main>
+
+<Footer />
