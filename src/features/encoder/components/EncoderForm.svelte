@@ -26,7 +26,7 @@
     };
   });
 
-  async function handleFile(file: File) {
+   async function handleFile(file: File) {
     if (!file.type.startsWith('image/')) {
       error = "Unsupported file type. Please upload an image.";
       return;
@@ -36,6 +36,14 @@
       result = await fileToBase64(file);
     } catch (e) {
       error = "Error parsing file context.";
+    }
+  }
+
+  function handleDrop(e: DragEvent) {
+    e.preventDefault();
+    isDragging = false;
+    if (e.dataTransfer?.files?.length) {
+      handleFile(e.dataTransfer.files[0]);
     }
   }
 
@@ -71,16 +79,17 @@
   }
 </script>
 
-<div class="space-y-6">
-  <!-- Interactive Emphasized Drag and Drop Container -->
-  <div
-    class="relative group cursor-pointer border-2 border-dashed rounded-2xl p-10 text-center transition-all duration-300
-      {isDragging ? 'border-indigo-500 bg-indigo-500/10 scale-[0.99]' : 'border-neutral-800 bg-neutral-900/40 hover:border-neutral-700 hover:bg-neutral-900/60'}"
-    ondragover={(e) => { e.preventDefault(); isDragging = true; }}
-    ondragleave={() => isDragging = false}
-    {onDrop}
-  >
-    <input
+  <div class="space-y-6">
+    <!-- Interactive Emphasized Drag and Drop Container -->
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div
+      class="relative group cursor-pointer border-2 border-dashed rounded-2xl p-10 text-center transition-all duration-300
+        {isDragging ? 'border-indigo-500 bg-indigo-500/10 scale-[0.99]' : 'border-neutral-800 bg-neutral-900/40 hover:border-neutral-700 hover:bg-neutral-900/60'}"
+      ondragover={(e) => { e.preventDefault(); isDragging = true; }}
+      ondragleave={() => isDragging = false}
+      ondrop={handleDrop}
+    >
+      <input
       type="file"
       accept="image/*"
       class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
