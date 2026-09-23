@@ -53,7 +53,7 @@ src/
 Clone the repository and install dependencies:
 
 ```bash
-git clone https://github.com/your-username/base64-image-tool.git
+git clone https://github.com/mmy-lana/base64-image-tool.git
 cd base64-image-tool
 npm install
 ```
