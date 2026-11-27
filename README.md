@@ -45,7 +45,7 @@ src/
 
 ### Prerequisites
 
-*   Node.js (v20.x or higher recommended)
+*   Node.js `^20.19.0 || >=22.12.0` (required by the Vite 8 / Svelte toolchain — see `engines` in `package.json`)
 *   npm (or pnpm/yarn)
 
 ### Installation
@@ -53,8 +53,8 @@ src/
 Clone the repository and install dependencies:
 
 ```bash
-git clone https://github.com/mmy-lana/base64-image-tool.git
-cd base64-image-tool
+git clone https://github.com/mmy-lana/base64-image-encoder-or-decoder.git
+cd base64-image-encoder-or-decoder
 npm install
 ```
 
@@ -73,3 +73,31 @@ Compile the production-ready build to the `dist/` directory:
 ```bash
 npm run build
 ```
+
+---
+
+## 🧪 Testing
+
+```bash
+# unit tests (encode/decode round-trips, validation contract)
+npm test
+
+# Playwright smoke (serves the build, exercises both tabs)
+npx playwright install chromium   # first run only
+npm run test:smoke
+```
+
+---
+
+## ⚠️ Limitations
+
+*   The decoder accepts PNG, JPEG, GIF, WebP and SVG (raw Base64 or full data URI). Valid Base64 that is not one of these image formats renders an explicit "unknown" state rather than guessing.
+*   Invalid Base64 is rejected with a validation message; no metadata is shown for it.
+*   Uploads are capped at 10 MB client-side.
+*   All processing happens in the browser — no data leaves the page.
+
+---
+
+## 📄 License
+
+MIT — see [LICENSE](LICENSE).

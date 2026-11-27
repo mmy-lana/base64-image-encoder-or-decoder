@@ -26,6 +26,7 @@
     <div class="bg-neutral-900 p-1 rounded-xl border border-neutral-800/80 inline-flex gap-1">
       <button
         onclick={() => activeTab = 'encode'}
+        aria-pressed={activeTab === 'encode'}
         class="px-5 py-2 text-xs md:text-sm font-semibold rounded-lg transition-all duration-200 
           {activeTab === 'encode' ? 'bg-indigo-600 text-white shadow-md' : 'text-neutral-400 hover:text-neutral-200'}"
       >
@@ -33,6 +34,7 @@
       </button>
       <button
         onclick={() => activeTab = 'decode'}
+        aria-pressed={activeTab === 'decode'}
         class="px-5 py-2 text-xs md:text-sm font-semibold rounded-lg transition-all duration-200 
           {activeTab === 'decode' ? 'bg-indigo-600 text-white shadow-md' : 'text-neutral-400 hover:text-neutral-200'}"
       >

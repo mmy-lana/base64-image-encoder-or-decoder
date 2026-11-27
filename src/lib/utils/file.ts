@@ -13,15 +13,3 @@ export function formatBytes(bytes: number, decimals: number = 2): string {
 /**
  * Strips base64 URI scheme prefix if present
  */
-export function cleanBase64(raw: string): string {
-  return raw.replace(/^data:image\/[a-zA-Z+]+;base64,/, '');
-}
-
-/**
- * Truncates text with middle ellipsis for long base64 segments
- */
-export function truncateMiddle(text: string, limit: number = 40): string {
-  if (text.length <= limit) return text;
-  const keep = Math.floor((limit - 3) / 2);
-  return `${text.slice(0, keep)}...${text.slice(-keep)}`;
-}

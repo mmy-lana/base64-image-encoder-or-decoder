@@ -29,10 +29,7 @@
     }
   });
 
-  // Setup sample mock data: Indigo Rounded Card (Base64 SVG)
-  $effect(() => {
-    rawInput = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzYzNjZmMSIgcng9IjE2Ii8+PC9zdmc+";
-  });
+  // UI-001: no fabricated prefill — the textarea starts empty.
 
   function downloadImage() {
     if (!result) return;
@@ -57,7 +54,7 @@
     <div class="flex justify-between items-center">
       <div class="space-y-0.5">
         <h3 class="text-neutral-200 font-bold text-sm">Base64 Code Input</h3>
-        <p class="text-neutral-500 text-xs">Supports raw sequences or full prefixed Data-URIs</p>
+        <p class="text-neutral-400 text-xs">Supports raw sequences or full prefixed Data-URIs</p>
       </div>
       {#if rawInput}
         <Button variant="ghost" size="sm" onclick={clearInput}>Clear Payload</Button>
@@ -66,9 +63,10 @@
 
     <div class="flex-1 relative">
       <textarea
+    aria-label="Paste base64 raw code or data URI"
         bind:value={rawInput}
         placeholder="Paste your base64 raw code or image URI string here..."
-        class="w-full h-80 bg-neutral-950 text-neutral-300 font-mono text-xs rounded-xl p-4 border border-neutral-800 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 resize-none placeholder:text-neutral-700"
+        class="w-full h-80 bg-neutral-950 text-neutral-300 font-mono text-xs rounded-xl p-4 border border-neutral-800 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 resize-none placeholder:text-neutral-400"
       ></textarea>
     </div>
 
@@ -100,7 +98,7 @@
             </div>
             <div>
               <p class="text-sm font-semibold text-neutral-300">Corrupt Stream Detected</p>
-              <p class="text-xs text-neutral-500 mt-1">The text is decoded but the browser failed to render it as a visual image.</p>
+              <p class="text-xs text-neutral-400 mt-1">The text is decoded but the browser failed to render it as a visual image.</p>
             </div>
           </div>
         {:else}
@@ -110,7 +108,7 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
             </svg>
-            <p class="text-xs text-neutral-600">Awaiting visual base64 feed inputs</p>
+            <p class="text-xs text-neutral-400">Awaiting visual base64 feed inputs</p>
           </div>
         {/if}
       </div>
@@ -119,8 +117,8 @@
     {#if result}
       <div class="space-y-4">
         <div class="bg-neutral-950/60 rounded-xl p-4 border border-neutral-800 space-y-2">
-          <div class="flex justify-between text-xs"><span class="text-neutral-500">MIME Type:</span> <span class="font-medium text-neutral-300">{result.type}</span></div>
-          <div class="flex justify-between text-xs"><span class="text-neutral-500">Estimated Raw Weight:</span> <span class="font-medium text-indigo-400">{formatBytes(result.sizeEstimate)}</span></div>
+          <div class="flex justify-between text-xs"><span class="text-neutral-400">MIME Type:</span> <span class="font-medium text-neutral-300">{result.type}</span></div>
+          <div class="flex justify-between text-xs"><span class="text-neutral-400">Estimated Raw Weight:</span> <span class="font-medium text-indigo-400">{formatBytes(result.sizeEstimate)}</span></div>
         </div>
 
         <Button variant="primary" class="w-full" disabled={imageRenderError} onclick={downloadImage}>
