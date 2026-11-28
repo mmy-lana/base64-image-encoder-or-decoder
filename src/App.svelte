@@ -1,56 +1,58 @@
 <script lang="ts">
   import Header from './components/layout/Header.svelte';
   import Footer from './components/layout/Footer.svelte';
+  import Segmented from './components/ui/Segmented.svelte';
   import EncoderForm from './features/encoder/components/EncoderForm.svelte';
   import DecoderForm from './features/decoder/components/DecoderForm.svelte';
 
-  // Toggle tab state standard reactive variable
-  let activeTab = $state<'encode' | 'decode'>('encode');
+  type Mode = 'encode' | 'decode';
+
+  const MODES = [
+    { value: 'encode', label: 'Image → Base64' },
+    { value: 'decode', label: 'Base64 → image' },
+  ];
+
+  const NOTES = {
+    encode: 'The image is read in memory. Nothing is uploaded, so nothing leaves this tab.',
+    decode: 'The payload is decoded in memory. No request is made for the image it holds.',
+  };
+
+  let mode = $state<Mode>('encode');
 </script>
 
-<Header />
+<div class="page">
+  <a class="skip-link" href="#worksheet">Skip to the worksheet</a>
 
-<main class="max-w-6xl mx-auto px-4 py-8 md:py-12 flex-1">
-  <!-- Interactive Headline -->
-  <div class="text-center max-w-2xl mx-auto mb-10 space-y-3">
-    <h2 class="text-2xl md:text-4xl font-extrabold tracking-tight text-white bg-clip-text">
-      Secure Client-Side Image Converter
-    </h2>
-    <p class="text-sm text-neutral-400">
-      Transform images into highly transportable Base64 strings, or reconstruct standard image formats from textual signatures instantly. No uploads required.
+  <Header />
+
+  <main id="worksheet" class="measure flex-1 pt-8 pb-16 md:pt-12">
+    <h1 class="hero-title max-w-[24ch]">
+      Images and <strong>Base64 text</strong>, converted without an upload.
+    </h1>
+    <p class="prose mt-3 max-w-[62ch]">
+      Drop an image to get its data URI, or paste a payload to get the image back.
+      The file is read with <span class="mono">FileReader</span> and rendered by your
+      own browser — nothing is sent anywhere.
     </p>
-  </div>
 
-  <!-- Tab Switcher Navigation -->
-  <div class="flex justify-center mb-8">
-    <div class="bg-neutral-900 p-1 rounded-xl border border-neutral-800/80 inline-flex gap-1">
-      <button
-        onclick={() => activeTab = 'encode'}
-        aria-pressed={activeTab === 'encode'}
-        class="px-5 py-2 text-xs md:text-sm font-semibold rounded-lg transition-all duration-200 
-          {activeTab === 'encode' ? 'bg-indigo-600 text-white shadow-md' : 'text-neutral-400 hover:text-neutral-200'}"
-      >
-        Image to Base64 (Encoder)
-      </button>
-      <button
-        onclick={() => activeTab = 'decode'}
-        aria-pressed={activeTab === 'decode'}
-        class="px-5 py-2 text-xs md:text-sm font-semibold rounded-lg transition-all duration-200 
-          {activeTab === 'decode' ? 'bg-indigo-600 text-white shadow-md' : 'text-neutral-400 hover:text-neutral-200'}"
-      >
-        Base64 to Image (Decoder)
-      </button>
+    <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+      <Segmented
+        options={MODES}
+        value={mode}
+        label="Conversion direction"
+        onchange={(next) => (mode = next as Mode)}
+      />
+      <p class="fine max-w-[40ch]">{NOTES[mode]}</p>
     </div>
-  </div>
 
-  <!-- Dynamic Content View Rendering -->
-  <section class="min-h-[400px]">
-    {#if activeTab === 'encode'}
-      <EncoderForm />
-    {:else}
-      <DecoderForm />
-    {/if}
-  </section>
-</main>
+    <section class="mt-6" aria-label={mode === 'encode' ? 'Encode worksheet' : 'Decode worksheet'}>
+      {#if mode === 'encode'}
+        <EncoderForm />
+      {:else}
+        <DecoderForm />
+      {/if}
+    </section>
+  </main>
 
-<Footer />
+  <Footer />
+</div>

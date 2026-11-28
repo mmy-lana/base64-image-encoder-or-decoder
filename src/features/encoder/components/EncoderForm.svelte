@@ -1,168 +1,285 @@
 <script lang="ts">
-  import Card from '../../../components/ui/card/Card.svelte';
-  import Button from '../../../components/ui/button/Button.svelte';
+  import Listing from '../../../components/ui/Listing.svelte';
+  import SpecRows from '../../../components/ui/SpecRows.svelte';
   import { fileToBase64, type EncodeResult } from '../services/encode';
   import { formatBytes } from '../../../lib/utils/file';
+  import { formatCount } from '../../../lib/utils/size';
+  import { sizeDelta } from '../../../lib/utils/size';
 
-  let isDragging = $state(false);
   let result = $state<EncodeResult | null>(null);
-  let copied = $state(false);
   let error = $state<string | null>(null);
+  let dragging = $state(false);
+  let copied = $state<'uri' | 'raw' | null>(null);
   let copyError = $state(false);
 
-  // UI-001: no fabricated prefill — the form starts from its empty state.
+  const delta = $derived(
+    result === null ? null : sizeDelta(result.metadata.size, result.base64WithPrefix.length),
+  );
 
-   async function handleFile(file: File) {
+  const sourceRows = $derived(
+    result === null
+      ? []
+      : [
+          { key: 'File', value: result.metadata.name },
+          { key: 'Media type', value: result.metadata.type || 'unknown' },
+          {
+            key: 'Dimensions',
+            value: `${result.metadata.width} × ${result.metadata.height} px`,
+            accent: false,
+          },
+          { key: 'Binary size', value: formatBytes(result.metadata.size) },
+        ],
+  );
+
+  const outputRows = $derived(
+    result === null || delta === null
+      ? []
+      : [
+          { key: 'Prefix', value: result.base64WithPrefix.slice(0, result.base64WithPrefix.indexOf(',')) },
+          { key: 'Characters', value: String(result.base64WithPrefix.length) },
+          { key: 'Text size', value: formatBytes(delta.encoded) },
+          { key: 'Growth', value: `+${delta.overheadPercent}%`, accent: true },
+        ],
+  );
+
+  async function handleFile(file: File) {
     if (file.size > 10 * 1024 * 1024) {
-      error = 'File exceeds the 10 MB limit. Please choose a smaller image.';
+      error = 'That file is larger than the 10 MB limit. Pick a smaller image.';
+      result = null;
       return;
     }
     if (!file.type.startsWith('image/')) {
-      error = "Unsupported file type. Please upload an image.";
+      error = 'That file is not an image. Choose a PNG, JPEG, GIF, WebP or SVG.';
+      result = null;
       return;
     }
+
     error = null;
     try {
       result = await fileToBase64(file);
-    } catch (e) {
-      error = "Error parsing file context.";
+    } catch {
+      error = 'The image could not be read. It may be corrupt — try another file.';
+      result = null;
     }
   }
 
-  function handleDrop(e: DragEvent) {
-    e.preventDefault();
-    isDragging = false;
-    if (e.dataTransfer?.files?.length) {
-      handleFile(e.dataTransfer.files[0]);
-    }
+  function handleDrop(event: DragEvent) {
+    event.preventDefault();
+    dragging = false;
+    const file = event.dataTransfer?.files?.[0];
+    if (file) void handleFile(file);
   }
 
-  function onFileSelect(e: Event) {
-    const target = e.target as HTMLInputElement;
-    if (target.files?.length) {
-      handleFile(target.files[0]);
-    }
+  function handleSelect(event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    if (file) void handleFile(file);
+    input.value = '';
   }
 
-  async function copyToClipboard(text: string) {
+  function clearAll() {
+    result = null;
+    error = null;
+    copied = null;
+    copyError = false;
+  }
+
+  async function copy(text: string, which: 'uri' | 'raw') {
     copyError = false;
     try {
       await navigator.clipboard.writeText(text);
-      copied = true;
-      setTimeout(() => (copied = false), 2000);
+      copied = which;
+      setTimeout(() => {
+        if (copied === which) copied = null;
+      }, 2400);
     } catch {
       // UI-002: report the failure instead of dying silently.
+      copied = null;
       copyError = true;
     }
   }
 
-  function downloadText(text: string, filename: string) {
-    const blob = new Blob([text], { type: 'text/plain' });
+  function download() {
+    if (result === null) return;
+    const blob = new Blob([result.base64WithPrefix], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.click();
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `${result.metadata.name.replace(/\.[^.]+$/, '') || 'image'}.base64.txt`;
+    anchor.click();
     URL.revokeObjectURL(url);
   }
 </script>
 
-  <div class="space-y-6">
-    <!-- Interactive Emphasized Drag and Drop Container -->
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div
-      class="relative group cursor-pointer border-2 border-dashed rounded-2xl p-10 text-center transition-all duration-300 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-indigo-400
-        {isDragging ? 'border-indigo-500 bg-indigo-500/10 scale-[0.99]' : 'border-neutral-800 bg-neutral-900/40 hover:border-neutral-700 hover:bg-neutral-900/60'}"
-      ondragover={(e) => { e.preventDefault(); isDragging = true; }}
-      ondragleave={() => isDragging = false}
-      ondrop={handleDrop}
-    >
-      <input
-      id="file-input"
-      type="file"
-      accept="image/*"
-      aria-label="Upload image file"
-      class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-      onchange={onFileSelect}
-    />
-    <div class="space-y-4">
-      <div class="mx-auto w-16 h-16 rounded-2xl bg-neutral-900 flex items-center justify-center border border-neutral-800 shadow-md group-hover:scale-110 transition-transform duration-300">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-        </svg>
-      </div>
-      <div>
-        <p class="text-neutral-200 font-semibold text-lg">Drag & drop your image file here</p>
-        <p class="text-neutral-400 text-xs mt-1">Accepts PNG, JPG, WEBP, GIF, SVG (Max 10MB)</p>
-      </div>
-      <label
-        for="file-input"
-        class="inline-flex items-center px-3 py-1.5 text-xs rounded-lg font-medium bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border border-neutral-700/60 cursor-pointer"
-      >
-        Or Browse Storage
-      </label>
+<section class="sheet" aria-labelledby="source-heading">
+  <div class="sheet-head">
+    <h2 class="sheet-title" id="source-heading">
+      <span class="sheet-index" aria-hidden="true">01</span>
+      Source image
+    </h2>
+    <div class="sheet-actions">
+      {#if result}
+        <button type="button" class="btn btn-quiet" onclick={clearAll}>Clear</button>
+      {/if}
     </div>
   </div>
 
-  {#if error}
-    <div class="p-4 bg-rose-500/10 border border-rose-500/20 text-rose-400 rounded-lg text-sm">{error}</div>
-  {/if}
-
-  <!-- Output Layout Grid -->
-  {#if result}
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- Metadata and Original Preview Card -->
-      <Card class="lg:col-span-4 flex flex-col justify-between h-full space-y-6">
-        <div>
-          <h3 class="text-neutral-400 font-semibold text-xs tracking-wider uppercase mb-3">Loaded Image</h3>
-          <div class="rounded-lg overflow-hidden bg-neutral-950 aspect-square flex items-center justify-center p-4 border border-neutral-800">
-            <img src={result.base64WithPrefix} alt="Payload preview" class="max-h-full max-w-full object-contain shadow-lg" />
-          </div>
+  <div class="sheet-body">
+    <div class="split">
+      <div>
+        <input
+          id="image-file"
+          class="sr-only file-input"
+          type="file"
+          accept="image/*"
+          aria-describedby="image-file-note"
+          onchange={handleSelect}
+        />
+        <p class="label panel-label">Drop target</p>
+        <div class="plate">
+          <!-- svelte-ignore a11y_no_static_element_interactions -->
+          <label
+            for="image-file"
+            class="dropzone"
+            class:is-dragging={dragging}
+            ondragover={(event) => {
+              event.preventDefault();
+              dragging = true;
+            }}
+            ondragleave={() => (dragging = false)}
+            ondrop={handleDrop}
+          >
+            <span class="dropzone-copy">Drag &amp; drop your image file here</span>
+            <span class="dropzone-note" id="image-file-note">
+              PNG · JPEG · GIF · WebP · SVG — up to 10 MB
+            </span>
+            <span class="dropzone-action">Choose a file</span>
+          </label>
         </div>
 
-        <div class="bg-neutral-950/60 rounded-xl p-4 border border-neutral-800 space-y-2">
-          <div class="flex justify-between text-xs"><span class="text-neutral-400">Name:</span> <span class="font-medium text-neutral-300 truncate max-w-[160px]">{result.metadata.name}</span></div>
-          <div class="flex justify-between text-xs"><span class="text-neutral-400">Dimensions:</span> <span class="font-medium text-neutral-300">{result.metadata.width} × {result.metadata.height} px</span></div>
-          <div class="flex justify-between text-xs"><span class="text-neutral-400">File Type:</span> <span class="font-medium text-neutral-300">{result.metadata.type}</span></div>
-          <div class="flex justify-between text-xs"><span class="text-neutral-400">Original Size:</span> <span class="font-medium text-indigo-400">{formatBytes(result.metadata.size)}</span></div>
-        </div>
-      </Card>
+        {#if error}
+          <p class="notice notice-alert mt-3" role="alert">
+            <span class="notice-mark" aria-hidden="true">!</span>
+            <span>{error}</span>
+          </p>
+        {/if}
 
-      <!-- Raw & Formatted Output Processing -->
-      <Card class="lg:col-span-8 flex flex-col space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="text-neutral-400 font-semibold text-xs tracking-wider uppercase">Generated Base64 Output</h3>
-          <div class="flex gap-2">
-            <Button size="sm" variant="secondary" onclick={() => downloadText(result!.base64WithPrefix, `${result!.metadata.name.split('.')[0]}_base64.txt`)}>
-              Download Text
-            </Button>
-            <Button size="sm" variant={copied ? "primary" : "secondary"} onclick={() => copyToClipboard(result!.base64WithPrefix)}>
-              {copied ? 'Copied ✓' : 'Copy Full URI'}
-            </Button>
-          </div>
-          {#if copyError}
-            <p role="alert" class="mt-2 text-xs text-red-400">
-              Copy failed — select the text manually and copy it.
+        {#if result}
+          <p class="label panel-label mt-5">Read from the file</p>
+          <SpecRows rows={sourceRows} />
+        {/if}
+      </div>
+
+      <div>
+        <p class="label panel-label">Preview</p>
+        <div class="preview">
+          {#if result}
+            <img src={result.base64WithPrefix} alt="Selected source file" />
+          {:else}
+            <p class="fine text-center">
+              Nothing loaded yet.<br />
+              The file you pick appears here, drawn from the same data URI the encoder produces.
             </p>
           {/if}
         </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-        <div class="flex-1 flex flex-col space-y-3">
-          <div>
-            <p id="data-uri-label" class="block text-xs text-neutral-400 mb-1">Standard Data URI (ready for &lt;img src="..."&gt;)</p>
-            <div role="group" aria-labelledby="data-uri-label" class="relative bg-neutral-950 rounded-lg p-3 border border-neutral-800 font-mono text-xs overflow-x-auto break-all h-24 select-all">
-              {result.base64WithPrefix}
+{#if result && delta}
+  <section class="sheet" aria-labelledby="encoded-heading">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="encoded-heading">
+        <span class="sheet-index" aria-hidden="true">02</span>
+        Encoded text
+      </h2>
+      <div class="sheet-actions">
+        <button type="button" class="btn" onclick={download}>Download .txt</button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          onclick={() => copy(result!.base64WithPrefix, 'uri')}
+        >
+          {copied === 'uri' ? 'Copied' : 'Copy data URI'}
+        </button>
+      </div>
+    </div>
+
+    <div class="sheet-body">
+      {#if copied === 'uri'}
+        <p class="notice notice-confirm" role="status">
+          <span class="notice-mark" aria-hidden="true">✓</span>
+          <span>The full data URI is on your clipboard.</span>
+        </p>
+      {:else if copied === 'raw'}
+        <p class="notice notice-confirm" role="status">
+          <span class="notice-mark" aria-hidden="true">✓</span>
+          <span>The bare base64 payload is on your clipboard.</span>
+        </p>
+      {/if}
+
+      {#if copyError}
+        <p class="notice notice-alert" role="alert">
+          <span class="notice-mark" aria-hidden="true">!</span>
+          <span>Copying was blocked by the browser. Select the text below and copy it by hand.</span>
+        </p>
+      {/if}
+
+      <div class="split">
+        <div>
+          <p class="label panel-label">Size against the original</p>
+          <div class="meter">
+            <div class="meter-track" aria-hidden="true">
+              <span class="meter-binary" style="width: {delta.binaryShare * 100}%"></span>
+              <span class="meter-encoded" style="width: {(1 - delta.binaryShare) * 100}%"></span>
             </div>
-          </div>
-
-          <div>
-            <p id="raw-string-label" class="block text-xs text-neutral-400 mb-1">Raw Base64 Code Segment</p>
-            <div role="group" aria-labelledby="raw-string-label" class="relative bg-neutral-950 rounded-lg p-3 border border-neutral-800 font-mono text-xs overflow-x-auto break-all h-24 select-all">
-              {result.base64Raw}
+            <div class="meter-legend">
+              <span class="legend-key">
+                <span class="legend-swatch is-binary" aria-hidden="true"></span>
+                binary {formatBytes(delta.binary)}
+              </span>
+              <span class="legend-key">
+                <span class="legend-swatch is-encoded" aria-hidden="true"></span>
+                base64 {formatBytes(delta.encoded)} (+{delta.overheadPercent}%)
+              </span>
             </div>
           </div>
         </div>
-      </Card>
+
+        <div>
+          <p class="label panel-label">Measured output</p>
+          <SpecRows rows={outputRows} />
+        </div>
+      </div>
+
+      <div>
+        <div class="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+          <p class="label">
+            Data URI
+            <span class="mono listing-count">{formatCount(result.base64WithPrefix.length)} characters</span>
+          </p>
+          <button
+            type="button"
+            class="btn btn-quiet"
+            onclick={() => copy(result!.base64Raw, 'raw')}
+          >
+            Copy raw base64
+          </button>
+        </div>
+        <Listing text={result.base64WithPrefix} label="Data URI, numbered by character offset" />
+      </div>
+
+      <div>
+        <p class="label mb-2">
+          Bare base64
+          <span class="mono listing-count">{formatCount(result.base64Raw.length)} characters</span>
+        </p>
+        <Listing
+          text={result.base64Raw}
+          label="Bare base64 payload, numbered by character offset"
+        />
+      </div>
     </div>
-  {/if}
-</div>
+  </section>
+{/if}
